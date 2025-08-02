@@ -1,0 +1,31 @@
+.side-pannel {
+  --el-drawer-bg-color: var(--el-dialog-bg-color, var(--el-bg-color));
+  --el-drawer-padding-primary: var(--el-dialog-padding-primary, 20px);
+  background-color: var(--el-drawer-bg-color);
+  box-shadow: var(--el-box-shadow-dark);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: fixed;
+  transition: all var(--el-transition-duration);
+  bottom: 0;
+  height: 100%;
+  top: 0;
+  width: 30%;
+  min-width: 350px;
+  max-width: 500px;
+  z-index: 100;
+}
+.side-pannel.rtl {
+  right: -100%;
+}
+.side-pannel.rtl.open {
+  right: 0;
+}
+.side-pannel.ltr {
+  left: -100%
+}
+.side-pannel.ltr.open {
+  left: 0;
+}

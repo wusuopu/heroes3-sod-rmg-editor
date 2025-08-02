@@ -19,12 +19,15 @@ $(async function(){
     for (const name of names) {
       components[name] = LoadComponent(name)
     }
-
   }
   await initComponents();
 
+  _.each(ElementPlusIconsVue, (c, name) => {
+    components[`Icon${name}`] = c
+  })
   _.each(components, (item) => {
     // 根据名字查找对应的组件
+    if (!_.isArray(item.components)) { return }
     item.components = _.reduce(item.components, (ret, name) => {
       ret[name] = components[name];
       return ret;

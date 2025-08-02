@@ -1,1 +1,17 @@
-<div></div>
+<div class="header mt-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl">
+      《英雄无敌3 死亡阴影》随机地图生成模板编辑器({{ version }})
+    </h1>
+    <div class="flex items-center">
+      <el-button>
+        <el-icon><IconQuestionFilled /></el-icon>
+        使用帮助
+      </el-button>
+      <el-button v-if="upgrade.newVersion && upgrade.url">
+        <el-icon><IconDownload /></el-icon>
+        版本升级
+      </el-button>
+    </div>
+  </div>
+</div>

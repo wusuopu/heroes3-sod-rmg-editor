@@ -1,1 +1,73 @@
-<div></div>
+<div v-if="!visible" class="absolute top-0 left-0 p-2">
+  <el-button type="primary" size="small" @click="visible = true">
+    打开侧边栏
+    <el-icon><IconDArrowRight /></el-icon>
+  </el-button>
+</div>
+
+<div :class="{'side-pannel': 1, ltr: 1, open: visible}">
+  <div class="p-2 flex flex-col h-full">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl">模板列表</h2>
+      <el-button type="primary" @click="visible = false">
+        <el-icon><IconDArrowLeft /></el-icon>
+        关闭侧边栏
+      </el-button>
+    </div>
+
+    <div class="my-2 flex items-center">
+      <el-button plain type="success" @click="openDialogForm">
+        <el-icon><IconEdit /></el-icon>
+        切换目录
+      </el-button>
+      <el-button plain type="primary" @click="refresh">
+        <el-icon><IconRefreshRight /></el-icon>
+        刷新列表
+      </el-button>
+      <el-button plain @click="openDialogCreate">
+        <el-icon><IconEditPen /></el-icon>
+        创建模板
+      </el-button>
+    </div>
+
+    <p>当前目录：</p>
+    <el-tooltip effect="dark" :content="cwd" placement="bottom-start">
+      <el-text class="w-150px mb-2" truncated>{{ cwd }}</el-text>
+    </el-tooltip>
+
+    <div>模板文件列表：</div>
+    <div class="m-2 flex flex-col flex-1 overflow-auto border border-solid rounded-sm">
+      <div
+        v-for="(f, index) in files"
+        :key="index"
+        class="cursor-pointer px-2 py-1 whitespace-nowrap hover:bg-green-400 hover:text-white"
+        :class="currentTemplate === f ? 'text-bold !bg-blue-400 text-white' : ''"
+        @click="openTemplate(f)"
+      >
+        {{ f }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<el-dialog v-model="dialogForm.visible" title="切换目录" width="500">
+  <el-input v-model="dialogForm.value" autocomplete="off" />
+
+  <template #footer>
+    <div class="dialog-footer">
+      <el-button @click="dialogForm.visible = false">取消</el-button>
+      <el-button type="primary" @click="changePwd">确定</el-button>
+    </div>
+  </template>
+</el-dialog>
+
+<el-dialog v-model="dialogCreate.visible" title="创建模板" width="500">
+  <el-input v-model="dialogCreate.value" autocomplete="off" />
+
+  <template #footer>
+    <div class="dialog-footer">
+      <el-button @click="dialogCreate.visible = false">取消</el-button>
+      <el-button type="primary" @click="dialogCreate.visible = false">确定</el-button>
+    </div>
+  </template>
+</el-dialog>

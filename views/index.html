@@ -10,11 +10,12 @@
 
   <script src="/statics/vendor/js/jquery-3.7.1.js"></script>
   <script src="/statics/vendor/js/vue.global.js"></script>
-  <script src="/statics/vendor/js/vuex.global.js"></script>
   <script src="/statics/vendor/js/vue-router.global.js"></script>
   <script src="/statics/vendor/js/lodash-4.17.21.js"></script>
   <script src="/statics/vendor/js/tailwindcss-3.4.5.js"></script>
   <script src="/statics/vendor/js/element-plus.js"></script>
+  <script src="/statics/vendor/js/element-plus-icon.js"></script>
+  <script src="/statics/vendor/js/axios.min.js"></script>
 
   <script src="/statics/js/main.js?{{roundKey}}"></script>
 % else:
@@ -28,7 +29,7 @@
     window.CURRENT_VERSION = '{{ VERSION }}';
   </script>
 
-  <div id="app" class="mx-[auto] p-4 max-w-[1300px]">
+  <div id="app" class="mx-[auto] p-4 min-w-[1300px] relative">
     <router-view />
   </div>
 </body>

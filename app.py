@@ -6,10 +6,24 @@ import os
 import time
 import bottle
 
+BASE_DIR = os.path.realpath(os.path.join(__file__, '..'))
 DEBUG = bool(os.environ.get('DEBUG'))
 bottle.debug(DEBUG)
 
 VERSION = '20250801'
+
+CONFIG = {}
+
+def init_config():
+    try:
+        with open(os.path.join(BASE_DIR, 'config.json'), 'r') as fp:
+            config = json.load(fp)
+    except Exception:
+        config = {}
+    global CONFIG
+    CONFIG = config
+    if not CONFIG.get('cwd'):
+        CONFIG['cwd'] = os.path.join(BASE_DIR, '地图模板')
 
 def render_json(data, status=200):
     bottle.response.status = status
@@ -27,7 +41,7 @@ def callback(path):
 
 @bottle.route('/api/v1/templates')
 def list_templates():
-    folder = os.path.realpath(os.path.join(__file__, '..', 'statics', 'templates'))
+    folder = os.path.join(BASE_DIR, 'statics', 'templates')
     files = os.listdir(folder)
     results = {}
 
@@ -41,6 +55,33 @@ def list_templates():
 
     return render_json(results)
 
+@bottle.route('/api/v1/cwd', method="PUT")
+def change_pwd():
+    cwd = bottle.request.json['cwd']
+    if not os.path.isdir(cwd):
+        return render_json({'errors': '目录 %s 不存在' % (cwd)}, 400)
+
+    CONFIG['cwd'] = cwd
+    with open(os.path.join(BASE_DIR, 'config.json'), 'w') as fp:
+        json.dump(CONFIG, fp)
+    return render_json({})
+
+@bottle.route('/api/v1/rmg', method="GET")
+def list_rmg():
+    results = {
+        "cwd": CONFIG.get("cwd", ""),
+        "files": [],
+    }
+
+    if os.path.exists(results['cwd']):
+        files = os.listdir(results['cwd'])
+        for f in files:
+            if os.path.exists(os.path.join(results['cwd'], f, 'rmg.txt')):
+                results['files'].append(f)
+
+    return render_json(results)
+
 if __name__ == '__main__':
+    init_config()
     print('start with debug:', DEBUG)
     bottle.run(host='0.0.0.0', port='8080', debug=True, reloader=DEBUG)
