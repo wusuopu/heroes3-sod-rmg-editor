@@ -4,14 +4,94 @@
       《英雄无敌3 死亡阴影》随机地图生成模板编辑器({{ version }})
     </h1>
     <div class="flex items-center">
-      <el-button>
+      <el-button @click="dialog.showHelp = true">
         <el-icon><IconQuestionFilled /></el-icon>
         使用帮助
       </el-button>
-      <el-button v-if="upgrade.newVersion && upgrade.url">
+      <el-button v-if="upgrade.newVersion && upgrade.url" @click="dialog.showUpgrade = true">
         <el-icon><IconDownload /></el-icon>
         版本升级
       </el-button>
     </div>
   </div>
+
+  <div v-if="tpl.data && tpl.data.Map">
+    <div class="font-bold">
+      正在编辑文件： {{ tpl.cwd }} {{ tpl.name }} <span v-if="tpl.data.isMultiple" class="text-red-500">(文件包含多个模板，编辑器当前仅支持编辑第一个模板)</span> <span v-if="isDirty" class="text-red-500">未保存</span>
+    </div>
+    <div class="flex gap-1">
+      <div class="flex items-center">
+        模板信息 地图名称： <div><el-input v-model="form.data.Name" :disabled="!form.editable" /></div>
+      </div>
+
+      <div class="flex items-center">
+        最小尺寸：
+        <el-select v-model="form.data['Minimum Size']" :disabled="!form.editable" style="width: 220px">
+          <el-option
+            v-for="item in sizeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+            />
+        </el-select>
+      </div>
+
+      <div class="flex items-center">
+        最大尺寸：
+        <el-select v-model="form.data['Maximum Size']" :disabled="!form.editable" style="width: 220px">
+          <el-option
+            v-for="item in sizeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+            />
+        </el-select>
+      </div>
+
+      <div v-if="form.editable" class="flex">
+        <el-button type="warning" @click="handleUpdate">更新信息</el-button>
+        <el-button @click="handleCancel">取消</el-button>
+      </div>
+      <div v-else class="flex">
+        <el-button type="primary" @click="form.editable = true">编辑信息</el-button>
+        <el-popconfirm
+          title="是否更新模板文件？"
+          placement="bottom-start"
+          @confirm="handleSave"
+        >
+          <template #reference>
+            <el-button type="warning">保存文件</el-button>
+          </template>
+        </el-popconfirm>
+      </div>
+    </div>
+  </div>
 </div>
+
+<el-dialog v-model="dialog.showHelp">
+  <div>
+    <p>
+      1. 在左侧边栏切换到模板文件所在目录，通常是 &lt;游戏目录&gt;\_HD3_Data\Templates； <br>
+      2. 在模板列表中打开文件进行编辑，或者创建新的模板；<br>
+    </p>
+    <div>
+      <p>3. 在下方区域对模板数据进行编辑</p>
+      <p class="ml-2">粉色为人类玩家区域；</p>
+      <p class="ml-2">紫色为电脑玩家区域；</p>
+      <p class="ml-2">使用鼠标滚轮进行缩放；</p>
+      <p class="ml-2">通过底部面板编辑各区域、连线的数据；</p>
+    </div>
+    <p class="mt-3">
+      若地图难度过大，可以使用我做的《死亡阴影》修改器： <a href="https://github.com/wusuopu/heroes3-cheat" target="_blank">https://github.com/wusuopu/heroes3-cheat</a>
+    </p>
+  </div>
+</el-dialog>
+
+<el-dialog v-model="dialog.showUpgrade" title="当前编辑器有新的版本发布">
+  <div>
+    <h2 class="font-bold text-2xl">最新版本号： {{ upgrade.newVersion }}</h2>
+    <p class="">更新内容:</p>
+    <pre class="ml-2">{{ upgrade.body}}</pre>
+    <p>下载地址： <a :href="upgrade.url" target="_blank">{{ upgrade.url }}</a></p>
+  </div>
+</el-dialog>

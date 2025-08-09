@@ -29,3 +29,19 @@
 .side-pannel.ltr.open {
   left: 0;
 }
+
+.bottom-pannel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -100%;
+  height: 30%;
+  max-height: 500px;
+  background-color: var(--el-bg-color);
+  box-shadow: var(--el-box-shadow-dark);
+  transition: all var(--el-transition-duration);
+  z-index: 99;
+}
+.bottom-pannel.open {
+  bottom: 0;
+}

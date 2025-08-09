@@ -1,5 +1,85 @@
-<LayoutHeader />
+<LayoutHeader ref="header" :isDirty="isDirty" @update="handleUpdateMapMeta" />
 
 <LeftPannel :onOpen="openTemplate" />
 
-<RightPannel />
+<main class="p-3 mb-[520px] relative">
+  <div id="network" class="mx-auto w-[1200px] h-[800px] border border-sky-500"></div>
+</main>
+
+<div v-if="!pannel.bottomVisible" class="fixed bottom-0 right-0 p-2">
+  <el-button type="primary" size="small" @click="pannel.bottomVisible = true">
+    打开面板
+    <el-icon><IconArrowUp /></el-icon>
+  </el-button>
+</div>
+<div class="bottom-pannel" :class="{open: pannel.bottomVisible}">
+  <div class="flex justify-end">
+    <el-button type="primary" size="small" @click="pannel.bottomVisible = false">
+      关闭面板
+      <el-icon><IconArrowDown /></el-icon>
+    </el-button>
+  </div>
+  <div class="flex gap-4 pb-2 h-full">
+    <el-table :data="zones" stripe style="width: 100%" height="100%">
+      <el-table-column fixed prop="Id" label="Id" width="50" />
+      <el-table-column label="区域类型">
+        <el-table-column prop="Type.human start" label="玩家区域" width="80" />
+        <el-table-column prop="Type.computer start" label="电脑区域" width="80" />
+        <el-table-column prop="Type.Treasure" label="Treasure" />
+        <el-table-column prop="Type.Junction" label="Junction" />
+        <el-table-column prop="Type.Base Size" label="区域大小" />
+      </el-table-column>
+
+      <el-table-column fixed="right" label="操作" min-width="120">
+        <template #header>
+          <el-button type="success">添加区域</el-button>
+        </template>
+
+        <template #default="scope">
+          <el-button type="primary" size="small" @click="openZonePanel(scope.row)">编辑</el-button>
+          <el-popconfirm
+            :title="`是否要删除区域${scope.row.Id}？`"
+            placement="top-start"
+            @confirm="handleDeleteZone(scope.row.Id)"
+          >
+            <template #reference>
+              <el-button type="danger" size="small">删除</el-button>
+            </template>
+          </el-popconfirm>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <el-table :data="connections" stripe style="width: 100%" height="100%">
+      <el-table-column prop="Id" label="Id" width="100" />
+      <el-table-column label="区域连接线" width="160">
+        <el-table-column prop="Zones.Zone 1" label="区域1" width="70" />
+        <el-table-column prop="Zones.Zone 2" label="区域2" width="70" />
+      </el-table-column>
+
+      <el-table-column fixed="right" label="操作" min-width="120">
+        <template #header>
+          <el-button type="success">添加连线</el-button>
+        </template>
+
+        <template #default="scope">
+          <el-popconfirm
+            :title="`是否要删除从 ${scope.row.Zones['Zone 1']} 到 ${scope.row.Zones['Zone 2']} 的连线？`"
+            placement="top-start"
+            @confirm="handleDeleteConnection(scope.row.Id)"
+          >
+            <template #reference>
+              <el-button type="danger" size="small">删除</el-button>
+            </template>
+          </el-popconfirm>
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
+</div>
+
+<RightPannel
+  :zone="currentZone"
+  :visible="pannel.rightVisible"
+  @close="pannel.rightVisible = false"
+/>

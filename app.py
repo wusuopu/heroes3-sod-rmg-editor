@@ -5,6 +5,8 @@ import json
 import os
 import time
 import bottle
+import traceback
+import rmg
 
 BASE_DIR = os.path.realpath(os.path.join(__file__, '..'))
 DEBUG = bool(os.environ.get('DEBUG'))
@@ -43,6 +45,7 @@ def callback(path):
 def list_templates():
     folder = os.path.join(BASE_DIR, 'statics', 'templates')
     files = os.listdir(folder)
+    files.sort()
     results = {}
 
     for f in files:
@@ -75,11 +78,33 @@ def list_rmg():
 
     if os.path.exists(results['cwd']):
         files = os.listdir(results['cwd'])
+        files.sort()
         for f in files:
             if os.path.exists(os.path.join(results['cwd'], f, 'rmg.txt')):
                 results['files'].append(f)
 
     return render_json(results)
+
+@bottle.route('/api/v1/rmg/open', method="POST")
+def open_rmg():
+    filename = os.path.join(bottle.request.json['cwd'], bottle.request.json['name'], 'rmg.txt')
+    if not os.path.exists(filename):
+        return render_json({'errors': '文件 %s 不存在' % (filename)}, 400)
+
+    with open(filename, 'r') as fp:
+        content = fp.read()
+
+    try:
+        data = rmg.parse_rmg(content)
+    except Exception as e:
+        traceback.print_exc()
+        return render_json({'errors': '文件 %s 不是有效的模板' % (filename)}, 500)
+
+    return render_json({
+        'cwd': bottle.request.json['cwd'],
+        'name': bottle.request.json['name'],
+        'data': data,
+    })
 
 if __name__ == '__main__':
     init_config()

@@ -34,6 +34,7 @@ def bundle_assets():
         'vue-router.global.prod.js',
         'vue.global.prod.js',
         'axios.min.js',
+        'vis-network.min.js',
     ]
     with open(os.path.join(JS_DIR, 'bundle.js'), 'w') as out:
         with open(os.path.join(JS_DIR, 'main.js'), 'r') as fp:
