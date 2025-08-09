@@ -99,6 +99,16 @@ def parse_rmg(content):
 
         # Zones 与 Connections 的个数可能会不一样
         if 'Zones' in connection and 'Zone 1' in connection['Zones'] and 'Zone 2' in connection['Zones']:
+            if connection['Zones']['Value']:
+                connection['Zones']['Value'] = int(connection['Zones']['Value'])
+            if connection['Restrictions']['Minimum human positions']:
+                connection['Restrictions']['Minimum human positions'] = int(connection['Restrictions']['Minimum human positions'])
+            if connection['Restrictions']['Maximum human positions']:
+                connection['Restrictions']['Maximum human positions'] = int(connection['Restrictions']['Maximum human positions'])
+            if connection['Restrictions']['Minimum total positions']:
+                connection['Restrictions']['Minimum total positions'] = int(connection['Restrictions']['Minimum total positions'])
+            if connection['Restrictions']['Maximum total positions']:
+                connection['Restrictions']['Maximum total positions'] = int(connection['Restrictions']['Maximum total positions'])
             results['Connections'].append(connection)
 
 

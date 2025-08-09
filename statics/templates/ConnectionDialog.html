@@ -1,0 +1,44 @@
+<el-dialog v-model="visible" :title="connectionFormTitle" :width="600" draggable>
+  <div class="flex items-center">
+    将第一块区
+    <el-select v-model="modelValue.Zones['Zone 1']" :disabled="modelValue.action === 'edit'" style="width: 150px;">
+      <el-option v-for="zone in zones" :key="zone.Id" :label="`区域${zone.Id}`" :value="zone.Id" />
+    </el-select>
+    与第二块区
+    <el-select v-model="modelValue.Zones['Zone 2']" :disabled="modelValue.action === 'edit'" style="width: 150px;">
+      <el-option v-for="zone in zones" :key="zone.Id" :label="`区域${zone.Id}`" :value="zone.Id" />
+    </el-select>
+    进行连接
+  </div>
+
+  <div class="mb-2">
+    <p>是否宽路： <Switch v-model="modelValue.Zones.Wide" /> <span class="text-xs text-gray-400">路很宽 ，怪物堵不住</span></p>
+    <p>边境守卫： <Switch v-model="modelValue.Zones['Border Guard']" /> <span class="text-xs text-gray-400">生成边境守卫</span></p>
+    <p>怪物强度： <el-input-number v-model="modelValue.Zones.Value" :min="10" style="width: 200px;" /> <span class="text-xs text-gray-400">数值太小可能不会生成怪</span></p>
+    <p class="text-xs">可以参考 <a href="http://heroworld.gamerhome.com/h3/207.html" target="_blank">http://heroworld.gamerhome.com/h3/207.html</a> 的 Value 值</p>
+  </div>
+
+  <el-form ref="form" :model="modelValue.Restrictions" label-width="auto" :rules="rules">
+    <el-form-item label="最大玩家位置数" prop="Maximum human positions" required>
+      <el-input-number v-model="modelValue.Restrictions['Maximum human positions']" :min="1" />
+    </el-form-item>
+
+    <el-form-item label="最小玩家位置数" prop="Minimum human positions" required>
+      <el-input-number v-model="modelValue.Restrictions['Minimum human positions']" :min="1" />
+    </el-form-item>
+
+    <el-form-item label="最大总位置数" prop="Maximum total positions" required>
+      <el-input-number v-model="modelValue.Restrictions['Maximum total positions']" :min="1" />
+    </el-form-item>
+
+    <el-form-item label="最小总位置数" prop="Minimum total positions" required>
+      <el-input-number v-model="modelValue.Restrictions['Minimum total positions']" :min="1" />
+    </el-form-item>
+  </el-form>
+
+  <template #footer>
+    <el-button @click="visible = false">取消</el-button>
+    <el-button type="primary" @click="handleSubmit">确定</el-button>
+  </template>
+</el-dialog>
+

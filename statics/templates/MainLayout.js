@@ -4,6 +4,7 @@ export default {
     'LayoutHeader',
     'LeftPannel',
     'RightPannel',
+    'ConnectionDialog',
     'IconArrowDown',
     'IconArrowUp',
   ],
@@ -26,6 +27,23 @@ export default {
       },
       zoneForm: {
         id: null,
+      },
+      connectionForm: {
+        Id: "",
+        Zones: {
+          "Zone 1": "",
+          "Zone 2": "",
+          "Value": "3000",
+          "Wide": "",
+          "Border Guard": ""
+        },
+        Restrictions: {
+          "Minimum human positions": "1",
+          "Maximum human positions": "2",
+          "Minimum total positions": "2",
+          "Maximum total positions": "3"
+        },
+        action: "",
       },
     }
   },
@@ -168,6 +186,65 @@ export default {
     openZonePanel(zone) {
       this.pannel.rightVisible = true
       this.zoneForm.id = zone.Id
+    },
+
+    // 编辑 Connections
+    generateConnectionId() {
+      while (true) {
+        let id = _.random(100, 999)
+        if (!_.find(this.rmg.data.Connections, {Id: `new-${id}`})) {
+          return id
+        }
+      }
+    },
+    openConnectionForm(connection) {
+      this.connectionForm = {
+        ..._.cloneDeep(connection),
+        action: 'edit',
+      }
+
+      this.$refs.connectionDialog.open()
+    },
+    openNewConnectionDialog() {
+      this.connectionForm = {
+        Id: '',
+        Zones: {
+          "Zone 1": "",
+          "Zone 2": "",
+          "Value": "3000",
+          "Wide": "",
+          "Border Guard": ""
+        },
+        Restrictions: {
+          "Minimum human positions": "1",
+          "Maximum human positions": "2",
+          "Minimum total positions": "2",
+          "Maximum total positions": "3"
+        },
+        action: 'create',
+      }
+
+      this.$refs.connectionDialog.open()
+    },
+    handleSaveConnection() {
+      if (this.connectionForm.action === 'create') {
+        // 添加新连线
+        const item = {
+          Id: `new-${this.generateConnectionId()}`,
+          Zones: {...this.connectionForm.Zones},
+          Restrictions: {...this.connectionForm.Restrictions},
+        }
+        this.rmg.data.Connections.push(item)
+        this.visNetwork.edges.add({id: item.Id, from: item.Zones['Zone 1'], to: item.Zones['Zone 2'], physics: false})
+      } else {
+        const item = _.find(this.rmg.data.Connections, {Id: this.connectionForm.Id})
+        if (item) {
+          item.Zones = this.connectionForm.Zones
+          item.Restrictions = this.connectionForm.Restrictions
+        }
+      }
+
+      this.isDirty = true
     },
   },
   mounted() {

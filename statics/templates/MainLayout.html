@@ -32,7 +32,7 @@
 
       <el-table-column fixed="right" label="操作" min-width="120">
         <template #header>
-          <el-button type="success">添加区域</el-button>
+          <el-button type="success" :disabled="!rmg.name">添加区域</el-button>
         </template>
 
         <template #default="scope">
@@ -51,18 +51,28 @@
     </el-table>
 
     <el-table :data="connections" stripe style="width: 100%" height="100%">
-      <el-table-column prop="Id" label="Id" width="100" />
+      <el-table-column fixed prop="Id" label="Id" width="120" />
       <el-table-column label="区域连接线" width="160">
-        <el-table-column prop="Zones.Zone 1" label="区域1" width="70" />
-        <el-table-column prop="Zones.Zone 2" label="区域2" width="70" />
+        <el-table-column prop="Zones.Zone 1" label="第一块区" width="60" />
+        <el-table-column prop="Zones.Zone 2" label="第二块区" width="60" />
+        <el-table-column prop="Zones.Wide" label="是否宽路" width="60" />
+        <el-table-column prop="Zones.Value" label="怪物强度" width="80" />
+        <el-table-column prop="Zones.Border Guard" label="边境守卫" width="60" />
+      </el-table-column>
+      <el-table-column label="限制" width="160">
+        <el-table-column prop="Restrictions.Maximum human positions" label="最大玩家位置数" width="80" />
+        <el-table-column prop="Restrictions.Minimum human positions" label="最小玩家位置数" width="80" />
+        <el-table-column prop="Restrictions.Maximum total positions" label="最大总位置数" width="80" />
+        <el-table-column prop="Restrictions.Minimum total positions" label="最小总位置数" width="80" />
       </el-table-column>
 
-      <el-table-column fixed="right" label="操作" min-width="120">
+      <el-table-column fixed="right" label="操作" min-width="150">
         <template #header>
-          <el-button type="success">添加连线</el-button>
+          <el-button type="success" :disabled="!rmg.name" @click="openNewConnectionDialog">添加连线</el-button>
         </template>
 
         <template #default="scope">
+          <el-button type="primary" size="small" @click="openConnectionForm(scope.row)">编辑</el-button>
           <el-popconfirm
             :title="`是否要删除从 ${scope.row.Zones['Zone 1']} 到 ${scope.row.Zones['Zone 2']} 的连线？`"
             placement="top-start"
@@ -77,6 +87,13 @@
     </el-table>
   </div>
 </div>
+
+<ConnectionDialog
+  ref="connectionDialog"
+  :modelValue="connectionForm"
+  :zones="zones"
+  @submit="handleSaveConnection"
+/>
 
 <RightPannel
   :zone="currentZone"
