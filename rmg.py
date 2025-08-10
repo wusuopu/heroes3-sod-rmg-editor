@@ -9,6 +9,12 @@ import io
 
 MAX_COLUMNS = 85      # 最多85列
 
+
+def _convert2int(obj, key):
+    val = obj.get(key, '').strip()
+    if val:
+        obj[key] = int(val)
+
 def parse_rmg(content):
     fp = io.StringIO(content)
     reader = csv.reader(fp, delimiter='\t', quotechar='"')
@@ -75,15 +81,35 @@ def parse_rmg(content):
         zone['Treasure'] = []
         while n < 3:
             # 最后重复3次 Low	High	Density
+            low = row[colno + (n * 3 + 0)]
+            high = row[colno + (n * 3 + 1)]
+            density = row[colno + (n * 3 + 2)]
             zone['Treasure'].append({
-                'Low': row[colno + (n * 3 + 0)],
-                'High': row[colno + (n * 3 + 1)],
-                'Density': row[colno + (n * 3 + 2)],
+                'Low': int(low) if low else 0,
+                'High': int(high) if high else 0,
+                'Density': int(density) if density else 0,
             })
             n += 1
 
         # Zones 与 Connections 的个数可能会不一样
         if zone['Id']:
+            _convert2int(zone['Type'], 'Base Size')
+
+            _convert2int(zone['Restrictions'], 'Minimum human positions')
+            _convert2int(zone['Restrictions'], 'Maximum human positions')
+            _convert2int(zone['Restrictions'], 'Minimum total positions')
+            _convert2int(zone['Restrictions'], 'Maximum total positions')
+
+            for key in zone['Player towns']:
+                _convert2int(zone['Player towns'], key)
+
+            for key in zone['Neutral towns']:
+                if zone['Neutral towns'][key] and zone['Neutral towns'][key] != 'x':
+                    _convert2int(zone['Neutral towns'], key)
+
+            for key in zone['Minimum mines']:
+                _convert2int(zone['Minimum mines'], key)
+
             results['Zones'].append(zone)
 
         connection = {}
@@ -99,16 +125,13 @@ def parse_rmg(content):
 
         # Zones 与 Connections 的个数可能会不一样
         if 'Zones' in connection and 'Zone 1' in connection['Zones'] and 'Zone 2' in connection['Zones']:
-            if connection['Zones']['Value']:
-                connection['Zones']['Value'] = int(connection['Zones']['Value'])
-            if connection['Restrictions']['Minimum human positions']:
-                connection['Restrictions']['Minimum human positions'] = int(connection['Restrictions']['Minimum human positions'])
-            if connection['Restrictions']['Maximum human positions']:
-                connection['Restrictions']['Maximum human positions'] = int(connection['Restrictions']['Maximum human positions'])
-            if connection['Restrictions']['Minimum total positions']:
-                connection['Restrictions']['Minimum total positions'] = int(connection['Restrictions']['Minimum total positions'])
-            if connection['Restrictions']['Maximum total positions']:
-                connection['Restrictions']['Maximum total positions'] = int(connection['Restrictions']['Maximum total positions'])
+            _convert2int(connection['Zones'], 'Value')
+
+            _convert2int(connection['Restrictions'], 'Minimum human positions')
+            _convert2int(connection['Restrictions'], 'Maximum human positions')
+            _convert2int(connection['Restrictions'], 'Minimum total positions')
+            _convert2int(connection['Restrictions'], 'Maximum total positions')
+
             results['Connections'].append(connection)
 
 

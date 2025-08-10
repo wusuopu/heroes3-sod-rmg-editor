@@ -50,7 +50,7 @@ def list_templates():
 
     for f in files:
         if f.endswith('.js') or f.endswith('.html'):
-            with open(os.path.join(folder, f)) as fp:
+            with open(os.path.join(folder, f), 'r', encoding='utf-8') as fp:
                 content = fp.read()
             if f.endswith('.js') and content.startswith('export default'):
                 content = content[15:]
@@ -91,8 +91,12 @@ def open_rmg():
     if not os.path.exists(filename):
         return render_json({'errors': '文件 %s 不存在' % (filename)}, 400)
 
-    with open(filename, 'r') as fp:
-        content = fp.read()
+    try:
+        with open(filename, 'r', encoding='utf-8') as fp:
+            content = fp.read()
+    except UnicodeDecodeError:
+        with open(filename, 'r', encoding='gbk') as fp:
+            content = fp.read()
 
     try:
         data = rmg.parse_rmg(content)
@@ -104,6 +108,32 @@ def open_rmg():
         'cwd': bottle.request.json['cwd'],
         'name': bottle.request.json['name'],
         'data': data,
+    })
+
+@bottle.route('/api/v1/rmg/save', method="POST")
+def save_rmg():
+    folder = os.path.join(bottle.request.json['cwd'], bottle.request.json['name'])
+    if not os.path.exists(folder):
+        os.makedirs(folder)
+
+    filename = os.path.join(folder, 'rmg.txt')
+
+    try:
+        content = rmg.dump_rmg(bottle.request.json['data'])
+    except Exception as e:
+        traceback.print_exc()
+        return render_json({'errors': '不是有效的模板数据'}, 500)
+
+    try:
+        with open(filename, "w", encoding='gbk') as fp:
+            fp.write(content)
+    except Exception as e:
+        traceback.print_exc()
+        return render_json({'errors': '保存文件 %s 失败' % (filename)}, 500)
+
+    return render_json({
+        'cwd': bottle.request.json['cwd'],
+        'name': bottle.request.json['name'],
     })
 
 if __name__ == '__main__':

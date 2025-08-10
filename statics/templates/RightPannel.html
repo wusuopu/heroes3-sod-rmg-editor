@@ -1,9 +1,200 @@
-<el-drawer :model-value="visible" :close-on-click-modal="false" @close="$emit('close')">
+<el-drawer v-model="visible" :close-on-click-modal="false">
   <template #header>
-    <h4>编辑区域{{ zone.Id }}</h4>
+    <h4>{{ formTitle }}</h4>
   </template>
+
   <template #default>
-    <div>
-    </div>
+    <el-form ref="form" :model="modelValue" label-width="auto" label-position="top" :rules="rules">
+      <el-card header="类型/Type" class="mb-2">
+        <el-form-item label="类型">
+          <el-checkbox-group :model-value="zoneType" @change="handleZoneTypeChange">
+            <el-checkbox-button v-for="(name, value) in zoneTypeEnums" :key="value" :value="value"> {{ name }} </el-checkbox-button>
+          </el-checkbox-group>
+        </el-form-item>
+
+        <el-form-item label="基础大小/Base Size" prop="Type.Base Size">
+          <el-input-number v-model="modelValue.Type['Base Size']" :min="1" />
+        </el-form-item>
+      </el-card>
+
+      <el-card header="限制/Restrictions" class="mb-2">
+        <div class="flex justify-between">
+          <el-form-item label="最大玩家位置数" prop="Restrictions.Maximum human positions" required>
+            <el-input-number v-model="modelValue.Restrictions['Maximum human positions']" :min="1" />
+          </el-form-item>
+
+          <el-form-item label="最小玩家位置数" prop="Restrictions.Minimum human positions" required>
+            <el-input-number v-model="modelValue.Restrictions['Minimum human positions']" :min="1" />
+          </el-form-item>
+        </div>
+
+        <div class="flex justify-between">
+          <el-form-item label="最大总位置数" prop="Restrictions.Maximum total positions" required>
+            <el-input-number v-model="modelValue.Restrictions['Maximum total positions']" :min="1" />
+          </el-form-item>
+
+          <el-form-item label="最小总位置数" prop="Restrictions.Minimum total positions" required>
+            <el-input-number v-model="modelValue.Restrictions['Minimum total positions']" :min="1" />
+          </el-form-item>
+        </div>
+      </el-card>
+
+      <el-card header="玩家城镇/Player towns" class="mb-2">
+        <div class="text-xs text-gray-400 mb-1">
+          只有区域类型是 <span class="font-bold">玩家起始区域</span> 或者 <span class="font-bold">电脑起始区域</span> 才需要进行以下设置；<br>城镇不带围墙，城堡带有围墙；
+        </div>
+
+        <el-form-item label="所属玩家/Ownership" prop="Player towns.Ownership">
+          <el-select v-model="modelValue['Player towns']['Ownership']" :disabled="disablePlayerTownsSection">
+            <el-option v-for="i in 8" :key="i" :value="i" :label="`玩家${i}`" />
+          </el-select>
+        </el-form-item>
+
+        <div class="flex justify-between">
+          <el-form-item label="最小城镇数/Minimum towns" prop="Player towns.Minimum towns">
+            <el-input-number v-model="modelValue['Player towns']['Minimum towns']" :min="0" :disabled="disablePlayerTownsSection" />
+          </el-form-item>
+
+          <el-form-item label="城镇密度/Town Density" prop="Player towns.Town Density">
+            <el-input-number v-model="modelValue['Player towns']['Town Density']" :min="0" :disabled="disablePlayerTownsSection" />
+          </el-form-item>
+        </div>
+
+        <div class="flex justify-between">
+          <el-form-item label="最小城堡数/Minimum castles" prop="Player towns.Minimum castles">
+            <el-input-number v-model="modelValue['Player towns']['Minimum castles']" :min="0" :disabled="disablePlayerTownsSection" />
+          </el-form-item>
+
+          <el-form-item label="城堡密度/Castle Density" prop="Player towns.Castle Density">
+            <el-input-number v-model="modelValue['Player towns']['Castle Density']" :min="0" :disabled="disablePlayerTownsSection" />
+          </el-form-item>
+        </div>
+      </el-card>
+
+      <el-card header="中立城镇/Neutral towns" class="mb-2">
+        <div class="text-xs text-gray-400 mb-1">
+          交叉口区域 没有该项设置
+        </div>
+
+        <div class="flex justify-between">
+          <el-form-item label="最小城镇数/Minimum towns" :prop="['Neutral towns', 'Minimum towns']">
+            <el-input-number v-model="modelValue['Neutral towns']['Minimum towns']" :min="0" :disabled="disableNeutralTownsSection" />
+          </el-form-item>
+
+          <el-form-item label="城镇密度/Town Density" :prop="['Neutral towns', 'Town Density']">
+            <el-input-number v-model="modelValue['Neutral towns']['Town Density']" :min="0" :disabled="disableNeutralTownsSection" />
+          </el-form-item>
+        </div>
+
+        <div class="flex justify-between">
+          <el-form-item label="最小城堡数/Minimum castles" :prop="['Neutral towns', 'Minimum castles']">
+            <el-input-number v-model="modelValue['Neutral towns']['Minimum castles']" :min="0" :disabled="disableNeutralTownsSection" />
+          </el-form-item>
+
+          <el-form-item label="城堡密度/Castle Density" :prop="['Neutral towns', 'Castle Density']">
+            <el-input-number v-model="modelValue['Neutral towns']['Castle Density']" :min="0" :disabled="disableNeutralTownsSection" />
+          </el-form-item>
+        </div>
+
+        <el-form-item label="城镇都是同一类型/Towns are of same type" :prop="['Neutral towns', 'Towns are of same type']">
+          <Switch v-model="modelValue['Neutral towns']['Towns are of same type']" :disabled="disableNeutralTownsSection" />
+        </el-form-item>
+      </el-card>
+
+      <el-card header="城镇类型/Town Types" class="mb-2">
+        <div class="text-xs text-gray-400 mb-1">
+          交叉口区域 没有该项设置
+        </div>
+
+        <el-form-item label="允许城镇类型/Town Types" :prop="['Town Types', 'allowTownTypes']" :error="allowTownTypesError">
+          <el-select :model-value="allowTownTypes" :disabled="disableNeutralTownsSection" multiple @change="handleTownTypesChange">
+            <el-option v-for="(name, value) in townTypeEnums" :key="value" :value="value" :label="name" />
+          </el-select>
+        </el-form-item>
+      </el-card>
+
+      <el-card header="矿产数量/Minimum mines" class="mb-2">
+        <div class="flex flex-wrap">
+          <el-form-item v-for="(name, key) in mineTypeEnums" :key="key" :label="`${name}/${key}`" :prop="['Minimum mines', key]" class="w-[50%]">
+            <el-input-number v-model="modelValue['Minimum mines'][key]" :min="0" />
+          </el-form-item>
+        </div>
+      </el-card>
+
+      <el-card header="矿产密度/Mine Density" class="mb-2">
+        <div class="flex flex-wrap">
+          <el-form-item v-for="(name, key) in mineTypeEnums" :key="key" :label="`${name}/${key}`" :prop="['Mine Density', key]" class="w-[50%]">
+            <el-input-number v-model="modelValue['Mine Density'][key]" :min="0" />
+          </el-form-item>
+        </div>
+      </el-card>
+
+      <el-card header="地形/Terrain" class="mb-2">
+        <el-form-item label="允许地形/Terrain" :prop="['Terrain', allowTerrainType]">
+          <el-checkbox
+            :model-value="modelValue['Terrain']['Match to town']"
+            true-value="x"
+            label="与城镇匹配"
+            @change="handleAllowTerrainChange('Match to town', $event)"
+          />
+          <el-checkbox
+            v-for="(name, key) in terrainTypeEnums"
+            :model-value="modelValue['Terrain'][key]"
+            :key="key"
+            true-value="x"
+            :label="name"
+            @change="handleAllowTerrainChange(key, $event)"
+          />
+        </el-form-item>
+      </el-card>
+
+      <el-card header="怪物/Monsters" class="mb-2">
+        <el-form-item label="强度/Strength" :prop="['Monsters', 'Strength']">
+          <el-select v-model="modelValue['Monsters']['Strength']" >
+            <el-option v-for="(name, value) in monsterStrengthEnums" :key="value" :value="value" :label="name" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="允许怪物种类/Monsters" :prop="['Monsters', allowMonsters]">
+          <el-checkbox
+            :model-value="modelValue['Monsters']['Match to town']"
+            true-value="x"
+            label="与城镇匹配"
+            @change="handleAllowMonsterChange('Match to town', $event)"
+          />
+          <el-checkbox
+            v-for="(name, key) in monsterTypeEnums"
+            :model-value="modelValue['Monsters'][key]"
+            :key="key"
+            true-value="x"
+            :label="name"
+            @change="handleAllowMonsterChange(key, $event)"
+          />
+        </el-form-item>
+      </el-card>
+
+      <el-card header="财富/Treasure" class="mb-2">
+        <div class="text-xs text-gray-400 mb-1">
+          用于设置该区域的宝物、散落资源、巢穴等
+        </div>
+
+        <div v-for="i in 3" :key="i" class="flex items-center gap-1">
+          <el-form-item label="最小值/Low" :prop="['Treasure', 'Low']">
+            <el-input-number v-model="modelValue['Treasure'][i-1]['Low']" :min="0"  />
+          </el-form-item>
+          <el-form-item label="最大值/High" :prop="['Treasure', 'High']">
+            <el-input-number v-model="modelValue['Treasure'][i-1]['High']" :min="0"  />
+          </el-form-item>
+          <el-form-item label="密度/Density" :prop="['Treasure', 'Density']">
+            <el-input-number v-model="modelValue['Treasure'][i-1]['Density']" :min="0"  />
+          </el-form-item>
+        </div>
+      </el-card>
+    </el-form>
+  </template>
+
+  <template #footer>
+    <el-button @click="visible = false">取消</el-button>
+    <el-button type="primary" @click="handleSubmit">确定</el-button>
   </template>
 </el-drawer>

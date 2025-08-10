@@ -51,7 +51,10 @@
 </div>
 
 <el-dialog v-model="dialogForm.visible" title="切换目录" width="500">
-  <el-input v-model="dialogForm.value" autocomplete="off" />
+  <div class="flex flex-col">
+    新目录：
+    <el-input v-model="dialogForm.value" autocomplete="off" @keydown="handleKeydown1" />
+  </div>
 
   <template #footer>
     <div class="dialog-footer">
@@ -62,12 +65,15 @@
 </el-dialog>
 
 <el-dialog v-model="dialogCreate.visible" title="创建模板" width="500">
-  <el-input v-model="dialogCreate.value" autocomplete="off" />
+  <div class="flex flex-col">
+    模板名称：
+    <el-input v-model="dialogCreate.value" autocomplete="off" @keydown="handleKeydown2" />
+  </div>
 
   <template #footer>
     <div class="dialog-footer">
       <el-button @click="dialogCreate.visible = false">取消</el-button>
-      <el-button type="primary" @click="dialogCreate.visible = false">确定</el-button>
+      <el-button type="primary" @click="createTemplate">确定</el-button>
     </div>
   </template>
 </el-dialog>

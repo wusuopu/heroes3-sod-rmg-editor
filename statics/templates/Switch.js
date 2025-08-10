@@ -3,7 +3,11 @@ export default {
     modelValue: {
       type: String,
     },
+    disabled: {
+      type: Boolean,
+    },
   },
+  emits: ['update:modelValue'],
   components: [
   ],
   data() {

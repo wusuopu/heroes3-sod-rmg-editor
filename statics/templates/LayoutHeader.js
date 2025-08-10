@@ -4,6 +4,7 @@ export default {
       type: Boolean,
     },
   },
+  emits: ['update', 'save'],
   components: [
     'IconQuestionFilled',
     'IconDownload',
@@ -92,7 +93,8 @@ export default {
         data: { ..._.get(this.tpl, 'data.Map') },
       }
     },
-    async handleSave() {
+    handleSave() {
+      this.$emit('save')
     },
   },
   async mounted() {

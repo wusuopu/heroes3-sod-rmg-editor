@@ -1,4 +1,4 @@
-<el-dialog v-model="visible" :title="connectionFormTitle" :width="600" draggable>
+<el-dialog v-model="visible" :title="connectionFormTitle" :width="600" draggable :close-on-click-modal="false">
   <div class="flex items-center">
     将第一块区
     <el-select v-model="modelValue.Zones['Zone 1']" :disabled="modelValue.action === 'edit'" style="width: 150px;">

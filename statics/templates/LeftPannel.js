@@ -4,6 +4,7 @@ export default {
       type: Function,
     },
   },
+  emits: ['create'],
   components: [
     'IconDArrowLeft',
     'IconDArrowRight',
@@ -73,6 +74,40 @@ export default {
     openDialogCreate() {
       this.dialogCreate.visible = true
       this.dialogCreate.value = ''
+    },
+    createTemplate() {
+      let name = this.dialogCreate.value.trim()
+      if (!name) {
+        this.$message.error('模板名不能为空！')
+        return
+      }
+
+      for (const f of this.files) {
+        if (f.toLowerCase() === name.toLowerCase()) {
+          // 文件名不区分大小写
+          this.$message.error(`模板${name}已存在！`)
+          return
+        }
+      }
+
+      this.files.push(name)
+      this.currentTemplate = name
+      this.dialogCreate.visible = false
+
+      this.$emit('create', this.cwd, name)
+      this.visible = false
+    },
+    handleKeydown1(ev) {
+      if (ev.key === 'Enter') {
+        this.changePwd()
+        ev.preventDefault()
+      }
+    },
+    handleKeydown2(ev) {
+      if (ev.key === 'Enter') {
+        this.createTemplate()
+        ev.preventDefault()
+      }
     },
   },
   async mounted() {

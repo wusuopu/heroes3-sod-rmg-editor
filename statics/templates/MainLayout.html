@@ -1,6 +1,6 @@
-<LayoutHeader ref="header" :isDirty="isDirty" @update="handleUpdateMapMeta" />
+<LayoutHeader ref="header" :isDirty="isDirty" @update="handleUpdateMapMeta" @save="saveTemplate" />
 
-<LeftPannel :onOpen="openTemplate" />
+<LeftPannel :onOpen="openTemplate" @create="handleCreateTemplate" />
 
 <main class="p-3 mb-[520px] relative">
   <div id="network" class="mx-auto w-[1200px] h-[800px] border border-sky-500"></div>
@@ -12,8 +12,11 @@
     <el-icon><IconArrowUp /></el-icon>
   </el-button>
 </div>
-<div class="bottom-pannel" :class="{open: pannel.bottomVisible}">
+<div class="bottom-pannel" :class="{open: pannel.bottomVisible, expand: pannel.bottomExpand}">
   <div class="flex justify-end">
+    <el-button type="success" size="small" @click="pannel.bottomExpand = !pannel.bottomExpand">
+      {{ pannel.bottomExpand ? '收起面板' : '展开面板' }}
+    </el-button>
     <el-button type="primary" size="small" @click="pannel.bottomVisible = false">
       关闭面板
       <el-icon><IconArrowDown /></el-icon>
@@ -22,30 +25,67 @@
   <div class="flex gap-4 pb-2 h-full">
     <el-table :data="zones" stripe style="width: 100%" height="100%">
       <el-table-column fixed prop="Id" label="Id" width="50" />
-      <el-table-column label="区域类型">
-        <el-table-column prop="Type.human start" label="玩家区域" width="80" />
-        <el-table-column prop="Type.computer start" label="电脑区域" width="80" />
-        <el-table-column prop="Type.Treasure" label="Treasure" />
-        <el-table-column prop="Type.Junction" label="Junction" />
-        <el-table-column prop="Type.Base Size" label="区域大小" />
+      <el-table-column label="区域">
+        <el-table-column label="类型" width="120">
+          <template #default="scope">
+            {{ formatZoneType(scope.row.Type)}}
+          </template>
+        </el-table-column>
+        <el-table-column prop="Type.Base Size" label="基础大小" width="60" />
+      </el-table-column>
+      <el-table-column label="限制" width="160">
+        <el-table-column prop="Restrictions.Maximum human positions" label="最大玩家位置数" width="80" />
+        <el-table-column prop="Restrictions.Minimum human positions" label="最小玩家位置数" width="80" />
+        <el-table-column prop="Restrictions.Maximum total positions" label="最大总位置数" width="80" />
+        <el-table-column prop="Restrictions.Minimum total positions" label="最小总位置数" width="80" />
+      </el-table-column>
+      <el-table-column label="玩家城镇" width="120">
+        <el-table-column prop="Player towns.Ownership" label="所属玩家" width="120" />
+      </el-table-column>
+      <el-table-column label="中立城镇" width="120">
+        <el-table-column prop="Neutral towns.Minimum towns" label="最小城镇数" width="70" />
+        <el-table-column prop="Neutral towns.Town Density" label="城镇密度" width="70" />
+        <el-table-column prop="Neutral towns.Minimum castles" label="最小城堡数" width="70" />
+        <el-table-column prop="Neutral towns.Castle Density" label="城堡密度" width="70" />
+        <el-table-column prop="Neutral towns.Towns are of same type" label="城镇都是同一类型" width="110" />
+      </el-table-column>
+      <el-table-column label="怪物" width="160">
+        <el-table-column prop="Monsters.Strength" label="强度" width="60">
+          <template #default="scope">
+            {{ monsterStrengthEnums[scope.row.Monsters.Strength] || ''}}
+          </template>
+        </el-table-column>
+      </el-table-column>
+      <el-table-column label="财富" width="160">
+        <el-table-column prop="Treasure.0.Low" label="最低1" width="100" />
+        <el-table-column prop="Treasure.0.High" label="最高1" width="100" />
+        <el-table-column prop="Treasure.0.Density" label="密度1" width="65" />
+        <el-table-column prop="Treasure.1.Low" label="最低2" width="100" />
+        <el-table-column prop="Treasure.1.High" label="最高2" width="100" />
+        <el-table-column prop="Treasure.1.Density" label="密度2" width="65" />
+        <el-table-column prop="Treasure.2.Low" label="最低3" width="100" />
+        <el-table-column prop="Treasure.2.High" label="最高3" width="100" />
+        <el-table-column prop="Treasure.2.Density" label="密度3" width="65" />
       </el-table-column>
 
-      <el-table-column fixed="right" label="操作" min-width="120">
+      <el-table-column fixed="right" label="操作" min-width="130">
         <template #header>
-          <el-button type="success" :disabled="!rmg.name">添加区域</el-button>
+          <el-button type="success" :disabled="!rmg.name" @click="openNewZonePanel">添加区域</el-button>
         </template>
 
         <template #default="scope">
-          <el-button type="primary" size="small" @click="openZonePanel(scope.row)">编辑</el-button>
-          <el-popconfirm
-            :title="`是否要删除区域${scope.row.Id}？`"
-            placement="top-start"
-            @confirm="handleDeleteZone(scope.row.Id)"
-          >
-            <template #reference>
-              <el-button type="danger" size="small">删除</el-button>
-            </template>
-          </el-popconfirm>
+          <div class="flex">
+            <el-button type="primary" size="small" @click="openZonePanel(scope.row)">编辑</el-button>
+            <el-popconfirm
+              :title="`是否要删除区域${scope.row.Id}？`"
+              placement="top-start"
+              @confirm="handleDeleteZone(scope.row.Id)"
+            >
+              <template #reference>
+                <el-button type="danger" size="small">删除</el-button>
+              </template>
+            </el-popconfirm>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -66,22 +106,24 @@
         <el-table-column prop="Restrictions.Minimum total positions" label="最小总位置数" width="80" />
       </el-table-column>
 
-      <el-table-column fixed="right" label="操作" min-width="150">
+      <el-table-column fixed="right" label="操作" min-width="130">
         <template #header>
           <el-button type="success" :disabled="!rmg.name" @click="openNewConnectionDialog">添加连线</el-button>
         </template>
 
         <template #default="scope">
-          <el-button type="primary" size="small" @click="openConnectionForm(scope.row)">编辑</el-button>
-          <el-popconfirm
-            :title="`是否要删除从 ${scope.row.Zones['Zone 1']} 到 ${scope.row.Zones['Zone 2']} 的连线？`"
-            placement="top-start"
-            @confirm="handleDeleteConnection(scope.row.Id)"
-          >
-            <template #reference>
-              <el-button type="danger" size="small">删除</el-button>
-            </template>
-          </el-popconfirm>
+          <div class="flex">
+            <el-button type="primary" size="small" @click="openConnectionForm(scope.row)">编辑</el-button>
+            <el-popconfirm
+              :title="`是否要删除从 ${scope.row.Zones['Zone 1']} 到 ${scope.row.Zones['Zone 2']} 的连线？`"
+              placement="top-start"
+              @confirm="handleDeleteConnection(scope.row.Id)"
+            >
+              <template #reference>
+                <el-button type="danger" size="small">删除</el-button>
+              </template>
+            </el-popconfirm>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -96,7 +138,7 @@
 />
 
 <RightPannel
-  :zone="currentZone"
-  :visible="pannel.rightVisible"
-  @close="pannel.rightVisible = false"
+  ref="zonePannel"
+  :modelValue="zoneForm"
+  @submit="handleSaveZone"
 />

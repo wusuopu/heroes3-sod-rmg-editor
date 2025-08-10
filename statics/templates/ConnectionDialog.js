@@ -9,6 +9,7 @@ export default {
       default: () => ([]),
     },
   },
+  emits: ['submit'],
   components: [
     'Switch',
   ],
