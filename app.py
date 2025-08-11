@@ -12,7 +12,7 @@ BASE_DIR = os.path.realpath(os.path.join(__file__, '..'))
 DEBUG = bool(os.environ.get('DEBUG'))
 bottle.debug(DEBUG)
 
-VERSION = '20250801'
+VERSION = '20250811'
 
 CONFIG = {}
 

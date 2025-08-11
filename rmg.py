@@ -124,7 +124,7 @@ def parse_rmg(content):
             colno += 1
 
         # Zones 与 Connections 的个数可能会不一样
-        if 'Zones' in connection and 'Zone 1' in connection['Zones'] and 'Zone 2' in connection['Zones']:
+        if 'Zones' in connection and connection['Zones'].get('Zone 1') and connection['Zones'].get('Zone 2'):
             _convert2int(connection['Zones'], 'Value')
 
             _convert2int(connection['Restrictions'], 'Minimum human positions')

@@ -71,6 +71,18 @@ export default {
     connections() {
       return _.get(this.rmg.data, 'Connections') || []
     },
+    connectionFilter1() {
+      return _.map(
+        _.uniq(_.map(this.connections, (c) => c['Zones']['Zone 1'])),
+        (v) => ({text: v, value: v})
+      )
+    },
+    connectionFilter2() {
+      return _.map(
+        _.uniq(_.map(this.connections, (c) => c['Zones']['Zone 2'])),
+        (v) => ({text: v, value: v})
+      )
+    },
   },
   methods: {
     async openTemplate(cwd, name) {
@@ -526,6 +538,9 @@ export default {
       })
       this.visNetwork.edges.remove(id)
       this.isDirty = true
+    },
+    handleConnectionFilter(value, row, column) {
+      return _.get(row, column['property']) === value
     },
   },
   mounted() {
